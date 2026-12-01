@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:18-alpine # which image: Postgres 18, small "alpine" variant
+    container_name: radju-db # a friendly name for the container
+    environment:
+      # settings for Postgres on first start
+      POSTGRES_USER: radju
+      POSTGRES_PASSWORD: radju_dev_password
+      POSTGRES_DB: radju_poruch # the database to create
+    ports:
+      - "5432:5432" # "laptop:container"
+    volumes:
+      - pgdata:/var/lib/postgresql # where Postgres keeps its files → our volume
+    healthcheck:
+      # how Docker checks that Postgres is ready
+      test: [ "CMD-SHELL", "pg_isready -U radju -d radju_poruch" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata: # declares the named volume
